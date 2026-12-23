@@ -239,6 +239,11 @@
         // ---- Weekly Wednesday Asian special. Vern updates this after the Wednesday check. ----
         const WEDNESDAY_SPECIAL = "";
 
+        // ---- ONE-TIME OVERRIDE (Dec 22, 2026): Tall Pine Thursday moved to Tuesday night.
+        // To roll back: delete this block and the two lines marked ONE-TIME OVERRIDE in update().
+        const ONE_TIME_TARGET = new Date(2026, 11, 22, 19, 30, 0); // Tue Dec 22, 7:30 PM local
+        const ONE_TIME_NOTE = "Tall Pine Thursday moved to Tuesday this week";
+
         let hits = localStorage.getItem('page_hits') || 0;
         hits++;
         localStorage.setItem('page_hits', hits);
@@ -301,6 +306,9 @@
             let target = new Date();
             target.setDate(now.getDate() + (4 - now.getDay() + 7) % 7);
             target.setHours(19, 30, 0, 0);
+            // ONE-TIME OVERRIDE: tonight instead of Thursday; afterwards skip Thu Dec 24.
+            if (now <= new Date(ONE_TIME_TARGET.getTime() + (2 * 60 * 60 * 1000))) target = new Date(ONE_TIME_TARGET);
+            else if (target.getFullYear() === 2026 && target.getMonth() === 11 && target.getDate() === 24) target.setDate(target.getDate() + 7);
 
             const twoHoursAfter = new Date(target.getTime() + (2 * 60 * 60 * 1000));
             if (now > twoHoursAfter) target.setDate(target.getDate() + 7);
@@ -357,7 +365,7 @@
             if (!audio.paused && !testMode) audio.pause();
 
             dateDiv.innerHTML = target.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-            specialDiv.innerHTML = WEDNESDAY_SPECIAL;
+            specialDiv.innerHTML = (target.getTime() === ONE_TIME_TARGET.getTime()) ? ONE_TIME_NOTE : WEDNESDAY_SPECIAL; // ONE-TIME OVERRIDE
 
             const days = Math.floor(diff / (1000 * 60 * 60 * 24));
             const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
