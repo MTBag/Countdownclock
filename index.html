@@ -242,7 +242,37 @@
         // ---- ONE-TIME OVERRIDE (Dec 22, 2026): Tall Pine Thursday moved to Tuesday night.
         // To roll back: delete this block and the two lines marked ONE-TIME OVERRIDE in update().
         const ONE_TIME_TARGET = new Date(2026, 11, 22, 19, 30, 0); // Tue Dec 22, 7:30 PM local
-        const ONE_TIME_NOTE = "Tall Pine Thursday moved to Tuesday this week";
+        const ONE_TIME_NOTE = "\u{1F32E} Taco Tuesday edition: Tall Pine Thursday moved to Tuesday this week \u{1F32E}";
+
+        // ONE-TIME OVERRIDE (Taco Tuesday theme): tricolor accents + falling tacos, tonight only.
+        function applyTacoTuesday() {
+            if (document.body.classList.contains('taco-tuesday')) return;
+            document.body.classList.add('taco-tuesday');
+            const style = document.createElement('style');
+            style.id = 'tacoTuesdayStyle';
+            style.textContent = `
+                body.taco-tuesday { border-top: 14px solid #006847; box-shadow: inset 0 28px 0 #fff, inset 0 42px 0 #ce1126; }
+                body.taco-tuesday #timer { color: #ffcc66; text-shadow: 3px 3px 0 #ce1126, 6px 6px 0 #006847; }
+                body.taco-tuesday #special { color: #7ee787; }
+                body.taco-tuesday #message { color: #ffcc66; text-shadow: 3px 3px 0 #ce1126; }
+                .falling-taco { position: fixed; top: -60px; font-size: 34px; z-index: 5; pointer-events: none; animation: tacoFall linear infinite; }
+                @keyframes tacoFall { to { transform: translateY(115vh) rotate(340deg); } }
+            `;
+            document.head.appendChild(style);
+            for (let i = 0; i < 14; i++) {
+                const taco = document.createElement('div');
+                taco.className = 'falling-taco';
+                taco.textContent = '\u{1F32E}';
+                taco.style.left = (Math.random() * 96) + 'vw';
+                taco.style.animationDuration = (7 + Math.random() * 7) + 's';
+                taco.style.animationDelay = (-Math.random() * 10) + 's';
+                document.body.appendChild(taco);
+            }
+        }
+        function removeTacoTuesday() {
+            document.body.classList.remove('taco-tuesday');
+            document.querySelectorAll('.falling-taco, #tacoTuesdayStyle').forEach(el => el.remove());
+        }
 
         let hits = localStorage.getItem('page_hits') || 0;
         hits++;
@@ -309,6 +339,7 @@
             // ONE-TIME OVERRIDE: tonight instead of Thursday; afterwards skip Thu Dec 24.
             if (now <= new Date(ONE_TIME_TARGET.getTime() + (2 * 60 * 60 * 1000))) target = new Date(ONE_TIME_TARGET);
             else if (target.getFullYear() === 2026 && target.getMonth() === 11 && target.getDate() === 24) target.setDate(target.getDate() + 7);
+            if (target.getTime() === ONE_TIME_TARGET.getTime()) applyTacoTuesday(); else removeTacoTuesday(); // ONE-TIME OVERRIDE
 
             const twoHoursAfter = new Date(target.getTime() + (2 * 60 * 60 * 1000));
             if (now > twoHoursAfter) target.setDate(target.getDate() + 7);
@@ -330,7 +361,7 @@
                 specialDiv.style.display = "none";
                 hornBtn.style.display = "block";
                 body.classList.remove('warning-mode');
-                msgDiv.innerHTML = "DRINKY TIME";
+                msgDiv.innerHTML = (target.getTime() === ONE_TIME_TARGET.getTime()) ? "\u{1F32E} DRINKY TIME \u{1F32E}" : "DRINKY TIME"; // ONE-TIME OVERRIDE
                 kenoLabel.innerHTML = "tonight's lucky numbers";
                 
                 if (kenoDiv.innerHTML === "") {
